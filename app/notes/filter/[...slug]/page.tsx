@@ -15,14 +15,16 @@ export default async function Notes({ params }: PropsFilter) {
   const tag = slug[0] === 'all' ? undefined : slug[0];
 
   const queryClient = new QueryClient();
+
   await queryClient.prefetchQuery({
-    queryKey: ['notes'],
+    queryKey: ['notes', '', 1, tag], 
     queryFn: () => fetchNotes({ search: '', page: 1, tag }),
   });
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
-      <NotesClient />
+      <NotesClient tag={tag} /> 
     </HydrationBoundary>
   );
 }
+

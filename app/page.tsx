@@ -1,4 +1,4 @@
-import css from "./Home.module.css"; 
+import css from "./NotFoundPage.module.css"; 
 
 const HomePage = () => {
   return (

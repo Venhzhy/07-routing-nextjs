@@ -6,28 +6,30 @@ import { useQuery } from '@tanstack/react-query';
 import { fetchNoteById } from '@/lib/api';
 import Modal from '@/components/Modal/Modal';
 
+interface Note {
+  id: string;
+  title: string;
+  content: string;
+  tag?: string;
+  createdAt: string;
+  updatedAt?: string;
+}
+
 export default function NotePreview() {
   const router = useRouter();
   const close = () => router.back();
   const { id } = useParams<{ id: string }>();
+
   const {
     data: note,
     isLoading,
     isError,
-  } = useQuery({
+  } = useQuery<Note>({
     queryKey: ['note', id],
     queryFn: () => fetchNoteById(id),
     enabled: Boolean(id),
     refetchOnMount: false,
   });
-
-  if (!note) {
-    return <p>There is no notes...</p>;
-  }
-
-  const noteData = note.updatedAt
-    ? `Updated at: ${note?.updatedAt}`
-    : `Created at: ${note?.createdAt}`;
 
   if (isLoading) {
     return <p>Loading, please wait...</p>;
@@ -35,6 +37,14 @@ export default function NotePreview() {
   if (isError) {
     return <p>Something went wrong.</p>;
   }
+  if (!note) {
+    return <p>There is no notes...</p>;
+  }
+
+  const noteData = note.updatedAt
+    ? `Updated at: ${note.updatedAt}`
+    : `Created at: ${note.createdAt}`;
+
   return (
     <Modal onClose={close}>
       <div className={css.container}>
@@ -53,3 +63,4 @@ export default function NotePreview() {
     </Modal>
   );
 }
+
