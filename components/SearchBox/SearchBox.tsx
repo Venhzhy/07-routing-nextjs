@@ -1,27 +1,18 @@
-"use client";
+import css from './SearchBox.module.css';
 
-import React from "react";
-import css from "./SearchBox.module.css";
-
-export interface SearchBoxProps {
-  value: string;
-  onChange: (value: string) => void;
+interface SearchBoxProps {
+  search: string;
+  onChange: (event: React.ChangeEvent<HTMLInputElement>) => void;
 }
 
-const SearchBox = ({ value, onChange }: SearchBoxProps) => {
-  const handleChange = (event: React.ChangeEvent<HTMLInputElement>): void => {
-    onChange(event.target.value);
-  };
-
+export default function SearchBox({ search, onChange }: SearchBoxProps) {
   return (
     <input
+      defaultValue={search}
+      onChange={onChange}
       className={css.input}
       type="text"
       placeholder="Search notes"
-      value={value}
-      onChange={handleChange}
     />
   );
-};
-
-export default SearchBox;
+}

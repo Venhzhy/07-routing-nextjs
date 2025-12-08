@@ -1,36 +1,35 @@
-"use client";
+'use client';
 
-import { useQuery } from "@tanstack/react-query";
-import { fetchNoteById } from "@/lib/api";
-import css from "./NoteDetails.module.css";
+import { useQuery } from '@tanstack/react-query';
+import { useParams } from 'next/navigation';
+import { fetchNoteById } from '@/lib/api';
+import NoteDetails from '@/components/NoteDetails/NoteDetails';
 
-const NoteDetailsClient = ({ id }: { id: string }) => {
+export default function NoteDetailsClient() {
+  const { id } = useParams<{ id: string }>();
   const {
     data: note,
     isLoading,
-    error,
+    isError,
   } = useQuery({
-    queryKey: ["note", id],
+    queryKey: ['note', id],
     queryFn: () => fetchNoteById(id),
+    enabled: Boolean(id),
     refetchOnMount: false,
   });
 
-  if (isLoading) return <p>Loading...</p>;
-  if (error || !note) return <p>Something went wrong.</p>;
-
-  const createdDate = new Date(note.createdAt).toLocaleString();
-
+  if (isLoading) {
+    return <p>Loading, please wait...</p>;
+  }
+  if (isError) {
+    return <p>Something went wrong.</p>;
+  }
+  if (!note) {
+    return <p>Something went wrong.</p>;
+  }
   return (
-    <div className={css.container}>
-      <div className={css.item}>
-        <div className={css.header}>
-          <h2>{note.title}</h2>
-        </div>
-        <p className={css.content}>{note.content}</p>
-        <p className={css.date}>{createdDate}</p>
-      </div>
-    </div>
+    <>
+      <NoteDetails note={note} />
+    </>
   );
-};
-
-export default NoteDetailsClient;
+}

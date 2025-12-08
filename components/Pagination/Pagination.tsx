@@ -1,46 +1,29 @@
-"use client";
+import ReactPaginate from 'react-paginate';
+import css from './Pagination.module.css';
 
-import ReactPaginate from "react-paginate";
-import css from "./Pagination.module.css";
-
-export interface PaginationProps {
-  currentPage: number;
-  pageCount: number;
+interface PaginationProps {
+  totalPages: number;
+  page: number;
   onPageChange: (page: number) => void;
 }
 
-const Pagination = ({
-  currentPage,
-  pageCount,
+export default function Pagination({
+  totalPages,
+  page,
   onPageChange,
-}: PaginationProps) => {
-  const handlePageChange = (selectedItem: { selected: number }): void => {
-    const newPage = selectedItem.selected + 1;
-    onPageChange(newPage);
-  };
-
+}: PaginationProps) {
   return (
-    <ReactPaginate
-      containerClassName={css.pagination}
-      pageClassName={css.pageItem}
-      pageLinkClassName={css.pageLink}
-      previousClassName={css.pageItem}
-      previousLinkClassName={css.pageLink}
-      nextClassName={css.pageItem}
-      nextLinkClassName={css.pageLink}
-      breakClassName={css.pageItem}
-      breakLinkClassName={css.pageLink}
-      activeClassName={css.active}
-      disabledClassName={css.disabled}
-      onPageChange={handlePageChange}
-      pageCount={pageCount}
-      forcePage={currentPage - 1}
-      marginPagesDisplayed={1}
-      pageRangeDisplayed={3}
-      previousLabel="<"
-      nextLabel=">"
-    />
+    <>
+      <ReactPaginate
+        pageCount={totalPages}
+        pageRangeDisplayed={4}
+        nextLabel="->"
+        onPageChange={({ selected }) => onPageChange(selected + 1)}
+        previousLabel="<-"
+        forcePage={page - 1}
+        containerClassName={css.pagination}
+        activeClassName={css.active}
+      />
+    </>
   );
-};
-
-export default Pagination;
+}
