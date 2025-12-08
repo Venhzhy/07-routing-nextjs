@@ -19,8 +19,17 @@ interface NotesClientProps {
 
 export default function NotesClient({ tag }: NotesClientProps) {
   const [page, setPage] = useState(1);
+
+  const [inputValue, setInputValue] = useState('');
+
   const [search, setSearch] = useState('');
+
   const { isModalOpen, openModal, closeModal } = useModalControl();
+
+  const debouncedSearch = useDebouncedCallback((value: string) => {
+    setSearch(value);
+    setPage(1);
+  }, 300);
 
   const {
     data: response,
@@ -43,19 +52,20 @@ export default function NotesClient({ tag }: NotesClientProps) {
     }
   }, [response?.notes?.length]);
 
-  const handleSearch = useDebouncedCallback((value: string) => {
-    setSearch(value);
-    setPage(1);
-  }, 300);
+  const handleInputChange = (value: string) => {
+    setInputValue(value);   
+    debouncedSearch(value); 
+  };
 
   return (
     <section className={css.app}>
       <Toaster />
       <div className={css.toolbar}>
         <SearchBox
-          search={search}
-          onChange={e => handleSearch(e.target.value)}
+          search={inputValue}
+          onChange={e => handleInputChange(e.target.value)}
         />
+
         {totalPages > 0 && (
           <Pagination
             totalPages={totalPages}
@@ -63,12 +73,13 @@ export default function NotesClient({ tag }: NotesClientProps) {
             onPageChange={setPage}
           />
         )}
+
         <button className={css.button} onClick={openModal}>
           Create note +
         </button>
       </div>
 
-      {isLoading || (isFetching && <p>Loading...</p>)}
+      {(isLoading || isFetching) && <p>Loading...</p>}
       {isError && <Error />}
       {isSuccess && <NoteList notes={response.notes} />}
 
@@ -80,3 +91,4 @@ export default function NotesClient({ tag }: NotesClientProps) {
     </section>
   );
 }
+
